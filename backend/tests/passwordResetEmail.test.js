@@ -29,7 +29,10 @@ test('password reset OTP is sent using the configured SMTP transport', async () 
   nodemailer.createTransport = (options) => {
     transportOptions = options;
     return {
-      sendMail: async (outgoingMessage) => { message = outgoingMessage; },
+      sendMail: async (outgoingMessage) => {
+        message = outgoingMessage;
+        return { accepted: [outgoingMessage.to], messageId: 'test-message-id' };
+      },
       close: () => { closed = true; },
     };
   };

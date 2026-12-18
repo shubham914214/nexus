@@ -2,6 +2,17 @@
 
 This repository is configured for a single-origin Render deployment: Render builds the Vite frontend, and the Express backend serves `frontend/dist` alongside `/api`. Use the root `render.yaml` Blueprint to create the service.
 
+## Vercel backend-only deployment
+
+The backend exports its Express app from `backend/server.js` and connects to MongoDB on demand, so Vercel can run it as an Express Function.
+
+1. Import the repository into Vercel and set **Root Directory** to `backend`.
+2. Use the **Other** framework preset. Leave Build Command and Output Directory empty; Vercel detects the Express `server.js` entry point.
+3. Add the production environment variables listed above (`NODE_ENV`, `JWT_SECRET`, `FIELD_ENCRYPTION_KEY`, `MONGO_URI`, `CORS_ORIGIN`, and mail credentials). Set `CORS_ORIGIN` to the exact frontend origin.
+4. Deploy the frontend separately. Vercel does not serve this backend's `express.static()` frontend build from the Express Function.
+
+Vercel Functions do not provide a persistent local disk. Resume, assignment, and internship-logo uploads currently use local filesystem storage, so use a durable object-storage service before relying on uploads in a Vercel production deployment. The Render Blueprint above provides a persistent disk for the current storage implementation.
+
 ## Before creating the service
 
 1. Push the repository to a Git provider connected to Render.

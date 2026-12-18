@@ -20,6 +20,8 @@ const EmailVerification = require('./models/EmailVerification');
 
 const app = express();
 const frontendBuildPath = path.join(__dirname, '../frontend/dist');
+const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/internship_website';
+let databaseConnectionPromise;
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
@@ -79,6 +81,32 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
+const connectToDatabase = () => {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!databaseConnectionPromise) {
+    databaseConnectionPromise = mongoose.connect(mongoUri)
+      .then(async () => {
+        await ChatMessage.createIndexes();
+        await EmailVerification.createIndexes();
+      })
+      .catch((error) => {
+        databaseConnectionPromise = null;
+        throw error;
+      });
+  }
+  return databaseConnectionPromise;
+};
+
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectToDatabase();
+    return next();
+  } catch (error) {
+    console.error('Database connection failed:', error.message);
+    return res.status(503).json({ message: 'The database is temporarily unavailable.' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   const databaseReady = mongoose.connection.readyState === 1;
   return res.status(databaseReady ? 200 : 503).json({ status: databaseReady ? 'ok' : 'unavailable' });
@@ -128,13 +156,13 @@ app.use((req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/internship_website')
-  .then(async () => {
-    await ChatMessage.createIndexes();
-    await EmailVerification.createIndexes();
-    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  })
-  .catch((error) => {
-    console.error('Database connection failed:', error.message);
-    process.exit(1);
-  });
+if (require.main === module) {
+  connectToDatabase()
+    .then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
+    .catch((error) => {
+      console.error('Database connection failed:', error.message);
+      process.exit(1);
+    });
+}
+
+module.exports = app;

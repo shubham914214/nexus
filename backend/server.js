@@ -79,6 +79,11 @@ app.use('/api', (req, res, next) => {
   return next();
 });
 
+app.get('/api/health', (req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  return res.status(databaseReady ? 200 : 503).json({ status: databaseReady ? 'ok' : 'unavailable' });
+});
+
 // Routes middleware
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);

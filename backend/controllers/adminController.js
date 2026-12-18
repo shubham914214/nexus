@@ -9,6 +9,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const { decryptBuffer, decryptString } = require('../utils/fieldEncryption');
 const { hashPassword, verifyPassword } = require('../utils/passwordHash');
+const { UPLOAD_DIR: uploadDir } = require('../config/storage');
 const { getPasswordPolicyErrors } = require('../utils/passwordPolicy');
 const { createCertificatePdf } = require('../utils/certificatePdf');
 
@@ -104,7 +105,6 @@ const getAdminApplicationResume = async (req, res) => {
       return res.status(404).json({ message: 'Resume not found.' });
     }
 
-    const uploadDir = path.resolve(__dirname, '../uploads');
     const resumePath = path.resolve(application.resume.path);
     if (path.dirname(resumePath) !== uploadDir) {
       return res.status(404).json({ message: 'Resume not found.' });
@@ -209,7 +209,6 @@ const deleteAdminApplication = async (req, res) => {
 
     let resumeCleanupPending = false;
     if (application.resume?.path) {
-      const uploadDir = path.resolve(__dirname, '../uploads');
       const resumePath = path.resolve(application.resume.path);
       if (path.dirname(resumePath) === uploadDir) {
         try {
@@ -255,7 +254,6 @@ const deleteAdminUser = async (req, res) => {
     ]);
     await User.deleteOne({ _id: user._id, role: 'student' });
 
-    const uploadDir = path.resolve(__dirname, '../uploads');
     const storedPaths = [...applications.map((item) => item.resume?.path), ...submissions.map((item) => item.file?.path)].filter(Boolean);
     let filesCleanupPending = false;
     for (const storedPath of storedPaths) {

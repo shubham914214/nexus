@@ -13,8 +13,8 @@ const { applicationRateLimit, certificateVerificationRateLimit } = require('../m
 const { encryptBuffer, encryptString } = require('../utils/fieldEncryption');
 const { createCertificatePdf } = require('../utils/certificatePdf');
 const sendApplicationConfirmation = require('../utils/sendApplicationConfirmation');
+const { UPLOAD_DIR: uploadDir } = require('../config/storage');
 
-const uploadDir = path.join(__dirname, '../uploads');
 fs.mkdirSync(uploadDir, { recursive: true, mode: 0o700 });
 
 const upload = multer({

@@ -1,8 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { UPLOAD_DIR } = require('../config/storage');
 
-const logoDirectory = path.resolve(__dirname, '../uploads/internship-logos');
+const logoDirectory = path.join(UPLOAD_DIR, 'internship-logos');
 const imageTypes = [
   { extension: 'png', contentType: 'image/png', matches: (buffer) => buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
   { extension: 'jpg', contentType: 'image/jpeg', matches: (buffer) => buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff },

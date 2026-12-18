@@ -14,8 +14,8 @@ const requireAuth = require('../middleware/requireAuth');
 const { requireTrustedOrigin } = require('../middleware/requireTrustedOrigin');
 const { encryptBuffer, decryptBuffer } = require('../utils/fieldEncryption');
 const requireAdmin = require('../middleware/requireAdmin');
+const { UPLOAD_DIR: uploadDir } = require('../config/storage');
 
-const uploadDir = path.join(__dirname, '../uploads');
 fs.mkdirSync(uploadDir, { recursive: true, mode: 0o700 });
 const upload = multer({
   storage: multer.memoryStorage(),
